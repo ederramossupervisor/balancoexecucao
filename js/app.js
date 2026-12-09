@@ -154,6 +154,20 @@ document.addEventListener('click', async e => {
   location.hash = '#/';
 });
 
+// Excluir uma ação, a qualquer momento (a numeração das demais não muda)
+document.addEventListener('click', async e => {
+  const btn = e.target.closest('[data-del-acao]');
+  if (!btn) return;
+  const d = btn.dataset;
+  const nome = d.nome ? ` (${d.nome.slice(0, 60)})` : '';
+  if (!confirm(`Excluir a Ação ${d.num}${nome}?\n\nNão é possível desfazer.`)) return;
+  btn.disabled = true;
+  const { data: del, error } = await sb.from('vt3_acoes').delete().eq('id', d.delAcao).select('id');
+  if (error || !del || !del.length) { btn.disabled = false; return toast('Não foi possível excluir a ação', false); }
+  toast('Ação excluída');
+  visitaView(d.visita, { aba: 'p3' });
+});
+
 // ---------- Início: escolher a escola ----------
 // (o nome listaView é mantido porque o painel.js desvia #/painel a partir dele)
 async function listaView() {
@@ -227,6 +241,8 @@ const acaoHtml = (x, i) => `<div class="accordion-item">
   <h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#a${i}"><span class="me-2">Ação ${x.numero}${x.acao_mapa ? ' · ' + esc(x.acao_mapa.slice(0, 40)) : ''}</span>${x.situacao_execucao ? `<span class="badge text-bg-${COR_SIT[x.situacao_execucao] || 'secondary'}">${esc(x.situacao_execucao)}</span>` : ''}</button></h2>
   <div id="a${i}" class="accordion-collapse collapse"><div class="accordion-body">
     ${CAMPOS_ACAO.map(([c, l, k, o]) => fld('vt3_acoes', x.id, c, l, x[c], k, o)).join('')}
+    <hr class="my-3">
+    <button class="btn btn-outline-danger btn-sm" data-del-acao="${x.id}" data-visita="${x.visita_id}" data-num="${x.numero}" data-nome="${esc(x.acao_mapa || '')}">Excluir ação ${x.numero}</button>
   </div></div></div>`;
 
 async function visitaView(id, opts = {}) {
