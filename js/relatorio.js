@@ -89,6 +89,7 @@
       doc.text(`${vis.escola} · VT 3 · página ${i} de ${n}`, 14, 290);
     }
 
-    doc.save(`VT3_${slug(vis.escola)}_${vis.data_visita}.pdf`);
+    const nomeEscola = String(vis.escola || 'Escola').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
+    doc.save(`Circuito de Gestão_${nomeEscola}_Balanço de Execução.pdf`);
   }
 })();
